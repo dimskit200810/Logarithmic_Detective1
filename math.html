@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Логарифмический детектив</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: white;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .game-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+        
+        .author-info {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 12px;
+            color: #ffd700;
+            text-align: right;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #ffd700;
+        }
+        
+        .screen {
+            display: none;
+            text-align: center;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        h1 {
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            margin-bottom: 20px;
+        }
+        
+        .clue-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid #ffd700;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .problem {
+            font-size: 24px;
+            margin: 20px 0;
+            color: #ffd700;
+        }
+        
+        input {
+            padding: 12px;
+            font-size: 18px;
+            border: 2px solid #ffd700;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            margin: 10px;
+            width: 100px;
+            text-align: center;
+        }
+        
+        button {
+            background: linear-gradient(45deg, #ff6b6b, #ffd700);
+            color: #1a1a2e;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 10px;
+            font-weight: bold;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+        }
+        
+        .evidence {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+        
+        .evidence-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            min-width: 100px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #ffd700);
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .feedback {
+            font-size: 18px;
+            margin: 15px 0;
+            min-height: 27px;
+        }
+        
+        .correct { color: #00ff00; }
+        .wrong { color: #ff6b6b; }
+        
+        .evidence-collected {
+            color: #ffd700;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Информация об авторе -->
+        <div class="author-info">
+            Студент ТТИТ: Лутфуллин Дмитрий<br>
+            (Бывший ученик: МОУ СОШ №4)
+        </div>
+
+        <!-- Экран начала игры -->
+        <div id="screen-start" class="screen active">
+            <h1>🔍 Логарифмический детектив</h1>
+            <div class="clue-box">
+                <p>Детектив, нам нужна ваша помощь! В музее похищен бесценный алмаз "Слеза Королевы".</p>
+                <p>Преступники оставляют только шифры, основанные на логарифмах.</p>
+                <p>Разгадайте все загадки, чтобы найти похитителей!</p>
+            </div>
+            <button onclick="showScreen('screen-tutorial')">Начать расследование</button>
+        </div>
+
+        <!-- Обучение -->
+        <div id="screen-tutorial" class="screen">
+            <h1>📚 База знаний детектива</h1>
+            <div class="clue-box">
+                <p><strong>Логарифм</strong> - это вопрос:</p>
+                <p>"В какую степень нужно возвести ОСНОВАНИЕ, чтобы получить ЧИСЛО?"</p>
+                <p class="problem">log₂(8) = ?</p>
+                <p>Спрашиваем: "2 в какой степени даст 8?"</p>
+                <p>Ответ: 3, потому что 2³ = 8</p>
+            </div>
+            <button onclick="showScreen('screen-case1')">Понял! К делу!</button>
+        </div>
+
+        <!-- Дело 1 -->
+        <div id="screen-case1" class="screen">
+            <h1>🔐 Дело 1: Запертый сейф</h1>
+            <div class="clue-box">
+                <p>Преступники спрятали координаты в коде сейфа.</p>
+                <p class="problem">log₂(32) + log₃(81) = ?</p>
+                <input type="number" id="answer1" placeholder="Ответ">
+                <button onclick="checkAnswer(1, 9)">Проверить код</button>
+                <div class="feedback" id="feedback1"></div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+        </div>
+
+        <!-- Дело 2 -->
+        <div id="screen-case2" class="screen">
+            <h1>🌳 Дело 2: Карта парка</h1>
+            <div class="clue-box">
+                <p>В парке 100 деревьев. Найдите номер нужного дерева:</p>
+                <p class="problem">log₁₀(100) = ?</p>
+                <input type="number" id="answer2" placeholder="Ответ">
+                <button onclick="checkAnswer(2, 2)">Найти дерево</button>
+                <div class="feedback" id="feedback2"></div>
+            </div>
+            <div class="evidence">
+                <div class="evidence-item">🎯 Улика найдена: 1/4</div>
+            </div>
+        </div>
+
+        <!-- Дело 3 -->
+        <div id="screen-case3" class="screen">
+            <h1>⏰ Дело 3: Время встречи</h1>
+            <div class="clue-box">
+                <p>Информатор передал шифровку с натуральным логарифмом:</p>
+                <p class="problem">ln(e⁵) = ?</p>
+                <p><small>ln - это логарифм с основанием e ≈ 2.718</small></p>
+                <input type="number" id="answer3" placeholder="Ответ">
+                <button onclick="checkAnswer(3, 5)">Узнать время</button>
+                <div class="feedback" id="feedback3"></div>
+            </div>
+            <div class="evidence">
+                <div class="evidence-item">🎯 Улики найдены: 2/4</div>
+            </div>
+        </div>
+
+        <!-- Дело 4 -->
+        <div id="screen-case4" class="screen">
+            <h1>💎 Дело 4: Финальный шифр</h1>
+            <div class="clue-box">
+                <p>Упростите выражение, чтобы найти адрес:</p>
+                <p class="problem">2 × log₅(25) + log₅(5) - log₅(5) = ?</p>
+                <input type="number" id="answer4" placeholder="Ответ">
+                <button onclick="checkAnswer(4, 4)">Найти адрес</button>
+                <div class="feedback" id="feedback4"></div>
+            </div>
+            <div class="evidence">
+                <div class="evidence-item">🎯 Улики найдены: 3/4</div>
+            </div>
+        </div>
+
+        <!-- Победа -->
+        <div id="screen-victory" class="screen">
+            <h1>🎉 Поздравляем, детектив!</h1>
+            <div class="clue-box">
+                <p>Вы успешно раскрыли дело!</p>
+                <p>Преступники задержаны, алмаз "Слеза Королевы" возвращен в музей.</p>
+                <p class="evidence-collected">Все улики собраны: 4/4</p>
+            </div>
+            <div class="evidence">
+                <div class="evidence-item">🔐 Сейф взломан</div>
+                <div class="evidence-item">🌳 Дерево найдено</div>
+                <div class="evidence-item">⏰ Время установлено</div>
+                <div class="evidence-item">💎 Адрес раскрыт</div>
+            </div>
+            <button onclick="showScreen('screen-cheatsheet')">Получить шпаргалку</button>
+        </div>
+
+        <!-- Шпаргалка -->
+        <div id="screen-cheatsheet" class="screen">
+            <h1>📖 Шпаргалка детектива</h1>
+            <div class="clue-box">
+                <p><strong>Основные правила:</strong></p>
+                <p>logₐ(b) = c, если aᶜ = b</p>
+                <p>logₐ(a) = 1</p>
+                <p>logₐ(1) = 0</p>
+                <p>logₐ(b) + logₐ(c) = logₐ(b×c)</p>
+                <p>logₐ(b) - logₐ(c) = logₐ(b/c)</p>
+                <p>k × logₐ(b) = logₐ(bᵏ)</p>
+            </div>
+            <button onclick="restartGame()">Начать новое расследование</button>
+        </div>
+    </div>
+
+    <script>
+        let currentProgress = 0;
+        const totalCases = 4;
+
+        function showScreen(screenId) {
+            // Скрыть все экраны
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // Показать нужный экран
+            document.getElementById(screenId).classList.add('active');
+            
+            // Обновить прогресс
+            updateProgress();
+        }
+
+        function checkAnswer(caseNumber, correctAnswer) {
+            const input = document.getElementById(`answer${caseNumber}`);
+            const feedback = document.getElementById(`feedback${caseNumber}`);
+            const userAnswer = parseInt(input.value);
+
+            if (userAnswer === correctAnswer) {
+                feedback.textContent = "✅ Верно! Улика найдена!";
+                feedback.className = "feedback correct";
+                currentProgress++;
+                
+                // Автопереход к следующему делу
+                setTimeout(() => {
+                    if (caseNumber < totalCases) {
+                        showScreen(`screen-case${caseNumber + 1}`);
+                    } else {
+                        showScreen('screen-victory');
+                    }
+                }, 1500);
+            } else {
+                feedback.textContent = "❌ Неверно! Попробуйте еще раз.";
+                feedback.className = "feedback wrong";
+            }
+        }
+
+        function updateProgress() {
+            const progressBar = document.getElementById('progress');
+            const progressPercentage = (currentProgress / totalCases) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+        }
+
+        function restartGame() {
+            currentProgress = 0;
+            
+            // Очистить все поля ввода
+            for (let i = 1; i <= totalCases; i++) {
+                const input = document.getElementById(`answer${i}`);
+                if (input) input.value = '';
+                
+                const feedback = document.getElementById(`feedback${i}`);
+                if (feedback) {
+                    feedback.textContent = '';
+                    feedback.className = 'feedback';
+                }
+            }
+            
+            showScreen('screen-start');
+        }
+
+        // Инициализация прогресса
+        updateProgress();
+    </script>
+</body>
+</html>
